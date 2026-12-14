@@ -44,7 +44,7 @@ repos:
     - id: bandit
       args: ["-c", "pyproject.toml"]
       additional_dependencies: ["bandit[toml]"]
-    
+
   - repo: https://github.com/tox-dev/pyproject-fmt
     rev: v2.31.4
     hooks:
