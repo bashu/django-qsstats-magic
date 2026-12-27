@@ -244,7 +244,7 @@ def test_named_date_period_and_pivot_use_calendar_dates(settings: Any) -> None:
         [
             NamedDateSample(day=dt.date(2026, 1, 1), value=10),
             NamedDateSample(day=dt.date(2026, 1, 2), value=30),
-        ]
+        ],
     )
     with timezone.override("UTC"):
         qss = QuerySetStats(NamedDateSample.objects.all(), "day")
