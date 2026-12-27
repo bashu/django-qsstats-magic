@@ -149,7 +149,8 @@ class QuerySetStats:
             trunc_kwargs["tzinfo"] = start.tzinfo
 
         is_date = isinstance(model_field, DateField) and not isinstance(
-            model_field, DateTimeField,
+            model_field,
+            DateTimeField,
         )
         if aggregates is not None and is_date:
             kwargs = {f"{date_field}__range": (start.date(), end.date())}
@@ -253,7 +254,11 @@ class QuerySetStats:
         aggregates: Mapping[str, Aggregate] | None = None,
     ) -> Any | None:
         return self.pivot(
-            timezone.now(), "lte", date_field, aggregate, aggregates=aggregates,
+            timezone.now(),
+            "lte",
+            date_field,
+            aggregate,
+            aggregates=aggregates,
         )
 
     def after(
@@ -274,7 +279,11 @@ class QuerySetStats:
         aggregates: Mapping[str, Aggregate] | None = None,
     ) -> Any | None:
         return self.pivot(
-            timezone.now(), "gte", date_field, aggregate, aggregates=aggregates,
+            timezone.now(),
+            "gte",
+            date_field,
+            aggregate,
+            aggregates=aggregates,
         )
 
     def pivot(
@@ -325,7 +334,8 @@ class QuerySetStats:
                 for lookup, value in filters.items():
                     filters[lookup] = (
                         tuple(_date_bound(bound) for bound in value)
-                        if isinstance(value, tuple) else _date_bound(value)
+                        if isinstance(value, tuple)
+                        else _date_bound(value)
                     )
         agg = self.qs.filter(**filters).aggregate(**selected)
         return agg if aggregates is not None else agg["agg"]
@@ -359,7 +369,10 @@ class QuerySetStats:
 
 
 def _bucket_bounds(
-    start: dt.datetime, end: dt.datetime, num: int, interval: str,
+    start: dt.datetime,
+    end: dt.datetime,
+    num: int,
+    interval: str,
 ) -> list[tuple[dt.datetime, dt.datetime]]:
     bounds = []
     moment = start

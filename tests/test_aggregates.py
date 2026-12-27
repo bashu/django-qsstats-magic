@@ -240,10 +240,12 @@ def test_multi_hour_bucket_across_dst_fold(
 def test_named_date_period_and_pivot_use_calendar_dates(settings: Any) -> None:
     settings.TIME_ZONE = "America/Chicago"
     settings.USE_TZ = True
-    NamedDateSample.objects.bulk_create([
-        NamedDateSample(day=dt.date(2026, 1, 1), value=10),
-        NamedDateSample(day=dt.date(2026, 1, 2), value=30),
-    ])
+    NamedDateSample.objects.bulk_create(
+        [
+            NamedDateSample(day=dt.date(2026, 1, 1), value=10),
+            NamedDateSample(day=dt.date(2026, 1, 2), value=30),
+        ]
+    )
     with timezone.override("UTC"):
         qss = QuerySetStats(NamedDateSample.objects.all(), "day")
         moment = dt.datetime(2026, 1, 2, tzinfo=dt.UTC)
@@ -265,7 +267,9 @@ def test_annotated_dates_use_calendar_buckets(settings: Any) -> None:
         qs = User.objects.annotate(day=TruncDate("date_joined"))
         qss = QuerySetStats(qs, "day")
         result = qss.time_series(
-            dt.date(2026, 1, 1), dt.date(2026, 1, 4), interval="2days",
+            dt.date(2026, 1, 1),
+            dt.date(2026, 1, 4),
+            interval="2days",
             aggregates={"n": Count("id")},
         )
         assert [value for _, value in result] == [{"n": 2}, {"n": 0}]
