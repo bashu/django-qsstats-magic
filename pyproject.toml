@@ -136,6 +136,9 @@ lint.isort.sections.django = [ "django" ]
 [tool.pyproject-fmt]
 keep_full_version = true
 
+[tool.bandit]
+assert_used.skips = [ "*/tests/test_*.py" ]
+
 # ==== mypy ====
 [tool.mypy]
 ignore_missing_imports = true

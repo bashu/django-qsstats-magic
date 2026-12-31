@@ -282,3 +282,35 @@ License
 -------
 
 ``django-qsstats-magic`` is released under the BSD license.
+
+Named aggregates in one query
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pass ``aggregates`` to request several named results in a single query::
+
+    from django.db.models import Count, Sum
+
+    qss.time_series(start, end, aggregates={
+        "orders": Count("id"),
+        "revenue": Sum("total"),
+    })
+    # [(datetime(...), {"orders": 3, "revenue": Decimal("120.00")}), ...]
+
+    qss.this_month(aggregates={"orders": Count("id"), "revenue": Sum("total")})
+    # {"orders": 27, "revenue": Decimal("1080.00")}
+
+The same keyword is available on ``for_*``, ``this_*``, ``until``, ``until_now``,
+``after``, ``after_now``, and ``pivot``. Existing calls using ``aggregate`` or
+its constructor default retain their scalar return values. Supplying both
+keywords in one call raises ``ValueError``.
+
+``aggregates`` must be a non-empty mapping of identifier names to Django
+aggregate expressions. Python keywords and ``d`` (the internal date annotation)
+are reserved. Empty buckets use each aggregate's empty-query result: ``Count``
+returns 0, while ``Sum`` and ``Avg`` normally return ``None``. An aggregate's
+explicit ``default``, such as ``Sum("total", default=0)``, is respected.
+
+For multi-unit intervals such as ``"2days"``, named aggregates operate on all
+rows in the bucket rather than combining daily subtotals. This keeps averages
+and distinct counts correct. These intervals use one SQL ``CASE`` arm per
+bucket; ordinary single-unit intervals use database date truncation.

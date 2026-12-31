@@ -1,6 +1,6 @@
 import os
 
-SECRET_KEY = "DUMMY_SECRET_KEY"  # noqa: S105
+SECRET_KEY = "DUMMY_SECRET_KEY"  # noqa: S105 # nosec B105
 
 # Application definition
 
